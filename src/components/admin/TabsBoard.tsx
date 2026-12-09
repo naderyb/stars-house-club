@@ -16,10 +16,12 @@ import {
   paidTotal,
   unpaidTotal,
   type ClosedTab,
+  type OrderHistoryPage,
   type Tab,
   type TabItem,
 } from "@/lib/admin/tabTypes";
 import ConfirmModal from "./ConfirmModal";
+import OrderHistory from "./OrderHistory";
 import OrderPicker from "./OrderPicker";
 import formStyles from "@/components/JoinForm.module.css";
 import extra from "./AdminExtras.module.css";
@@ -35,6 +37,8 @@ interface Props {
   recentlyPaid: ClosedTab[];
   /** admin only: null for everybody else */
   todayTotal: number | null;
+  /** admin only: first page of closed orders */
+  orderHistory: OrderHistoryPage | null;
 }
 
 const timeFmt = new Intl.DateTimeFormat("en-GB", {
@@ -73,6 +77,7 @@ export default function TabsBoard({
   role,  
   recentlyPaid,
   todayTotal,
+  orderHistory,
 }: Props) {
   const router = useRouter();
   const [, startTransition] = useTransition();
@@ -917,8 +922,12 @@ export default function TabsBoard({
         />
       )}
 
-      {/* Today's settled tabs; only admins can undo a payment. */}
-      {canSeeRecentlyPaid && recentlyPaid.length > 0 && (
+      {isAdmin && orderHistory && (
+        <OrderHistory initialPage={orderHistory} onUndo={undoPay} />
+      )}
+
+      {/* Paid clients remain visible to other order roles; admins use full history above. */}
+      {canSeeRecentlyPaid && !isAdmin && recentlyPaid.length > 0 && (
         <section className={`paper ${styles.card}`} aria-label="Recently paid">
           <h2 className={styles.catTitle}>Recently paid</h2>
           <div className={tabStyles.searchRow}>

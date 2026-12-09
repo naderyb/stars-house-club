@@ -3,7 +3,13 @@ import { unstable_cache } from "next/cache";
 import { getServiceClient } from "@/lib/supabase/server";
 import type { MenuChoice } from "./orderTypes";
 import { todayStartIso } from "./stats";
-import type { ClosedTab, Tab, TabItem } from "./tabTypes";
+import type {
+  ClosedTab,
+  OrderHistoryPage,
+  OrderHistoryTab,
+  Tab,
+  TabItem,
+} from "./tabTypes";
 
 let lastWipe = 0;
 
@@ -115,4 +121,48 @@ export async function getRecentlyClosedTabs(): Promise<ClosedTab[]> {
       0,
     ),
   }));
+}
+
+export const ORDER_HISTORY_PAGE_SIZE = 10;
+
+/** Closed customer tabs, fetched a page at a time for the admin history. */
+export async function getClosedTabOrdersPage(
+  page: number,
+): Promise<OrderHistoryPage> {
+  const from = (page - 1) * ORDER_HISTORY_PAGE_SIZE;
+  const to = from + ORDER_HISTORY_PAGE_SIZE - 1;
+  const supabase = getServiceClient();
+  const { data, error, count } = await supabase
+    .from("tabs")
+    .select(
+      "id, name, created_at, closed_at, tab_items(id, name, price, qty, paid_at, created_at)",
+      { count: "exact" },
+    )
+    .eq("status", "closed")
+    .not("closed_at", "is", null)
+    .order("closed_at", { ascending: false })
+    .order("id", { ascending: true })
+    .range(from, to);
+  if (error) throw error;
+
+  const orders = (data ?? []).map((tab) => {
+    const items = [...((tab.tab_items ?? []) as OrderHistoryTab["items"])].sort(
+      (a, b) => a.created_at.localeCompare(b.created_at),
+    );
+    return {
+      id: tab.id as string,
+      name: tab.name as string,
+      created_at: tab.created_at as string,
+      closed_at: tab.closed_at as string,
+      items,
+      total: items.reduce((sum, item) => sum + item.price * item.qty, 0),
+    };
+  });
+
+  return {
+    orders,
+    page,
+    pageSize: ORDER_HISTORY_PAGE_SIZE,
+    total: count ?? 0,
+  };
 }

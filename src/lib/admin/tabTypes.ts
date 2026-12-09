@@ -32,3 +32,24 @@ export interface ClosedTab {
   closed_at: string;
   total: number;
 }
+
+export interface OrderHistoryItem {
+  id: string;
+  name: string;
+  price: number;
+  qty: number;
+  paid_at: string | null;
+  created_at: string;
+}
+
+export interface OrderHistoryTab extends ClosedTab {
+  created_at: string;
+  items: OrderHistoryItem[];
+}
+
+export interface OrderHistoryPage {
+  orders: OrderHistoryTab[];
+  page: number;
+  pageSize: number;
+  total: number;
+}

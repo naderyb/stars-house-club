@@ -2,6 +2,7 @@ import { formatPrice } from "@/data/menu";
 import { getStats, getTodaySales } from "@/lib/admin/stats";
 import extra from "@/components/admin/AdminExtras.module.css";
 import styles from "@/components/admin/MenuManager.module.css";
+import BestSellers from "@/components/admin/BestSellers";
 import StatsTabs from "@/components/admin/StatsTabs";
 import { ACCESS } from "@/lib/admin/roles";
 import { requireAdminPage } from "@/lib/admin/session";
@@ -82,26 +83,7 @@ export default async function AdminStatsPage() {
               <p className={extra.muted}>Amounts in DA.</p>
             </section>
 
-            <section
-              className={`paper ${styles.card}`}
-              aria-label="Best sellers today"
-            >
-              <h2 className={styles.catTitle}>Best sellers today</h2>
-              {stats.topItems.length === 0 ? (
-                <p className={extra.muted}>Nothing paid yet today.</p>
-              ) : (
-                <ul className={extra.topList}>
-                  {stats.topItems.map((i) => (
-                    <li key={i.name}>
-                      <span>
-                        {i.qty} × {i.name}
-                      </span>
-                      <span>{formatPrice(i.revenue)}</span>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </section>
+            <BestSellers items={stats.topItems} />
           </>
         }
       />

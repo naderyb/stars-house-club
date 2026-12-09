@@ -182,7 +182,6 @@ export async function getStats(): Promise<Stats> {
     week,
     month: { total: monthTotal, orders: monthTabs.size },
     topItems: Array.from(items.values())
-      .sort((a, b) => b.qty - a.qty)
-      .slice(0, 8),
+      .sort((a, b) => b.qty - a.qty),
   };
 }

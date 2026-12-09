@@ -1,6 +1,7 @@
 import TabsBoard from "@/components/admin/TabsBoard";
 import { ACCESS, CAN, type Role } from "@/lib/admin/roles";
 import { requireAdminPage } from "@/lib/admin/session";
+import { getClosedTabOrdersPage } from "@/lib/admin/tabs";
 import { getTodayTotal } from "@/lib/admin/stats";
 import {
   getMenuChoices,
@@ -18,11 +19,14 @@ export default async function AdminOrdersPage() {
   );
 
   // earnings are only fetched for admins; managers can see the paid-client list
-  const [tabs, menu, recentlyPaid, todayTotal] = await Promise.all([
+  const [tabs, menu, recentlyPaid, todayTotal, orderHistory] = await Promise.all([
     getOpenTabs(),
     canTake ? getMenuChoices() : Promise.resolve([]),
-    canSeeRecentlyPaid ? getRecentlyClosedTabs() : Promise.resolve([]),
+    canSeeRecentlyPaid && !isAdmin
+      ? getRecentlyClosedTabs()
+      : Promise.resolve([]),
     isAdmin ? getTodayTotal() : Promise.resolve(null),
+    isAdmin ? getClosedTabOrdersPage(1) : Promise.resolve(null),
   ]);
 
   return (
@@ -32,6 +36,7 @@ export default async function AdminOrdersPage() {
       role={session.role}
       recentlyPaid={recentlyPaid}
       todayTotal={todayTotal}
+      orderHistory={orderHistory}
     />
   );
 }
